@@ -1,0 +1,58 @@
+
+  
+rules:
+  - id: SSH-001
+    title: SSH management should be enabled
+    field: ssh_enabled
+    must_be_true: true
+    severity: high
+    description: Secure remote administration should use SSH.
+    recommendation: Enable approved SSHv2 and restrict management access.
+
+  - id: SSH-002
+    title: Weak SSH indicator found
+    field: ssh_weak
+    fail_values: [true]
+    severity: high
+    description: Legacy SSH protocol indicator found.
+    recommendation: Disable legacy protocol versions and weak algorithms.
+
+  - id: TEL-001
+    title: Telnet should be disabled
+    field: telnet_enabled
+    fail_values: [true]
+    severity: critical
+    description: Telnet does not protect credentials in transit.
+    recommendation: Disable Telnet and use SSHv2.
+
+  - id: BANNER-001
+    title: Login banner missing
+    field: login_banner
+    must_be_true: true
+    severity: low
+    description: No login warning banner was detected.
+    recommendation: Configure the approved access warning banner.
+
+  - id: PASS-001
+    title: Password encryption indicator missing
+    field: password_encryption
+    must_be_true: true
+    severity: medium
+    description: Password encryption setting was not detected.
+    recommendation: Use platform-approved secure secret storage.
+
+  - id: WEB-001
+    title: Insecure HTTP management service detected
+    field: unused_services
+    fail_if_nonempty: true
+    severity: high
+    description: An HTTP management service indicator was detected.
+    recommendation: Disable insecure HTTP management and use HTTPS.
+
+  - id: HOST-001
+    title: Device hostname missing
+    field: hostname
+    fail_values: ["unknown", ""]
+    severity: low
+    description: The device hostname could not be identified.
+    recommendation: Configure a unique hostname for the network device.

@@ -1,0 +1,25 @@
+﻿.env
+**/.env
+.venv/
+**/.venv/
+venv/
+**/venv/
+__pycache__/
+**/__pycache__/
+*.pyc
+*.pyo
+node_modules/
+**/node_modules/
+dist/
+**/dist/
+build/
+*.db
+*.sqlite
+*.sqlite3
+.pytest_cache/
+**/.pytest_cache/
+*.log
+
+# Backup files
+*_backup.py
+*_backup.jsx
