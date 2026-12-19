@@ -20,8 +20,8 @@ const vendorColors = {
 
 export default function App() {
   const [token, setToken] = useState(localStorage.getItem("token") || "");
-  const [username, setUsername] = useState("admin");
-  const [password, setPassword] = useState("ChangeMe123!");
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
   const [file, setFile] = useState(null);
   const [deviceName, setDeviceName] = useState("Lab router");
   const [audits, setAudits] = useState([]);
@@ -106,6 +106,7 @@ export default function App() {
 
       localStorage.setItem("token", data.access_token);
       setToken(data.access_token);
+      setPassword("");
     } catch (err) {
       setError(err.message);
     } finally {
@@ -201,6 +202,8 @@ export default function App() {
     setAudits([]);
     setIntegrity(null);
     setPassword("");
+    setUsername("");
+    setError("");
   }
 
   if (!token) {
@@ -214,8 +217,10 @@ export default function App() {
             <label>
               Username
               <input
+                type="text"
                 value={username}
                 onChange={e => setUsername(e.target.value)}
+                autoComplete="username"
                 required
               />
             </label>
@@ -226,6 +231,7 @@ export default function App() {
                 type="password"
                 value={password}
                 onChange={e => setPassword(e.target.value)}
+                autoComplete="current-password"
                 required
               />
             </label>
@@ -306,8 +312,6 @@ export default function App() {
 
       {error && <p className="error">{error}</p>}
 
-      {/* SECURITY OVERVIEW */}
-
       <section>
         <h2>Security overview</h2>
 
@@ -335,8 +339,6 @@ export default function App() {
           </article>
         </div>
       </section>
-
-      {/* AUDIT INTEGRITY */}
 
       <section>
         <h2>Audit integrity verification</h2>
@@ -398,8 +400,6 @@ export default function App() {
         </button>
       </section>
 
-      {/* VENDOR DISTRIBUTION */}
-
       <section>
         <h2>Vendor distribution</h2>
 
@@ -439,8 +439,6 @@ export default function App() {
         )}
       </section>
 
-      {/* CONFIGURATION UPLOAD */}
-
       <section>
         <h2>Upload configuration</h2>
 
@@ -474,8 +472,6 @@ export default function App() {
         </form>
       </section>
 
-      {/* AUDIT HISTORY */}
-
       <section>
         <h2>Recent audits</h2>
 
@@ -494,8 +490,6 @@ export default function App() {
           </button>
         ))}
       </section>
-
-      {/* SELECTED AUDIT */}
 
       {selected && (
         <>
@@ -541,8 +535,6 @@ export default function App() {
               </div>
             </div>
           </section>
-
-          {/* SEVERITY BREAKDOWN */}
 
           <section>
             <h2>Severity breakdown</h2>
@@ -593,8 +585,6 @@ export default function App() {
             </div>
           </section>
 
-          {/* REPORT */}
-
           <section>
             <h2>Audit report</h2>
 
@@ -607,8 +597,6 @@ export default function App() {
               Download HTML audit report
             </button>
           </section>
-
-          {/* SECURITY FINDINGS */}
 
           <section>
             <h2>Security findings</h2>
@@ -653,8 +641,6 @@ export default function App() {
               </article>
             ))}
           </section>
-
-          {/* REMEDIATION */}
 
           <section>
             <h2>Remediation recommendations</h2>
