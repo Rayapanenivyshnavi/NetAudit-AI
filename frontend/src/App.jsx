@@ -18,8 +18,14 @@ const vendorColors = {
   unknown: "#94a3b8"
 };
 
+function displayDeviceName(name = "") {
+  return name.replace(/^uniper\b/i, "Juniper");
+}
+
 export default function App() {
-  const [token, setToken] = useState(localStorage.getItem("token") || "");
+  const [token, setToken] = useState(
+    localStorage.getItem("token") || ""
+  );
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [file, setFile] = useState(null);
@@ -54,8 +60,10 @@ export default function App() {
       const data = await api("/api/audits");
       setAudits(data);
       setError("");
+      return data;
     } catch (err) {
       setError(err.message);
+      return [];
     }
   }
 
@@ -150,10 +158,10 @@ export default function App() {
 
   async function openAudit(id) {
     setLoading(true);
+    setError("");
 
     try {
       setSelected(await api("/api/audits/" + id));
-      setError("");
     } catch (err) {
       setError(err.message);
     } finally {
@@ -306,11 +314,16 @@ export default function App() {
           <h1>◈ NetAudit AI</h1>
           <p>Network Security Compliance Center</p>
         </div>
-
         <button onClick={signOut}>Sign out</button>
       </header>
 
       {error && <p className="error">{error}</p>}
+
+      {loading && (
+        <p className="loading-message">
+          Please wait, processing your request...
+        </p>
+      )}
 
       <section>
         <h2>Security overview</h2>
@@ -332,9 +345,7 @@ export default function App() {
 
           <article>
             <span>Vendors detected</span>
-            <strong>
-              {Object.keys(vendorCounts).length}
-            </strong>
+            <strong>{Object.keys(vendorCounts).length}</strong>
             <small>Unique network vendors</small>
           </article>
         </div>
@@ -403,9 +414,7 @@ export default function App() {
       <section>
         <h2>Vendor distribution</h2>
 
-        <p>
-          Distribution of audited network devices by vendor.
-        </p>
+        <p>Distribution of audited network devices by vendor.</p>
 
         {Object.entries(vendorCounts).map(([vendor, count]) => {
           const percentage = audits.length
@@ -463,7 +472,9 @@ export default function App() {
           </label>
 
           {file && (
-            <small>Selected file: {file.name}</small>
+            <small className="selected-file">
+              Selected file: {file.name}
+            </small>
           )}
 
           <button disabled={!file || loading}>
@@ -475,25 +486,44 @@ export default function App() {
       <section>
         <h2>Recent audits</h2>
 
+        <p className="section-description">
+          Select an audit to view its security assessment and findings.
+        </p>
+
         {audits.length === 0 && (
           <p>No audits available yet.</p>
         )}
 
-        {audits.map(audit => (
-          <button
-            className="row"
-            key={audit.id}
-            onClick={() => openAudit(audit.id)}
-          >
-            {audit.device_name} · {audit.vendor} ·{" "}
-            {audit.compliance_score}%
-          </button>
-        ))}
+        <div className="audit-list">
+          {audits.map(audit => (
+            <button
+              className={`row ${
+                selected?.id === audit.id ? "row-active" : ""
+              }`}
+              key={audit.id}
+              onClick={() => openAudit(audit.id)}
+            >
+              <span className="audit-row-content">
+                <span className="audit-device">
+                  {displayDeviceName(audit.device_name)}
+                </span>
+
+                <span className="audit-meta">
+                  <span className="audit-vendor">
+                    {audit.vendor || "unknown"}
+                  </span>
+                  <span className="audit-score">
+                    {audit.compliance_score}%
+                  </span>
+                </span>
+              </span>
+            </button>
+          ))}
+        </div>
       </section>
 
       {selected && (
         <>
-
           <section>
             <h2>Security assessment</h2>
 
@@ -513,25 +543,17 @@ export default function App() {
               </div>
 
               <div className="score-information">
-                <h3>{selected.device_name}</h3>
-
-                <p>
-                  <b>Vendor:</b> {selected.vendor}
-                </p>
+                <h3>{displayDeviceName(selected.device_name)}</h3>
+                <p><b>Vendor:</b> {selected.vendor}</p>
 
                 <p>
                   <b>Security posture:</b>{" "}
-                  <span style={{
-                    color: scoreColor,
-                    fontWeight: 700
-                  }}>
+                  <span style={{ color: scoreColor, fontWeight: 700 }}>
                     {securityPosture}
                   </span>
                 </p>
 
-                <p>
-                  Total findings: <b>{findings.length}</b>
-                </p>
+                <p>Total findings: <b>{findings.length}</b></p>
               </div>
             </div>
           </section>
@@ -542,15 +564,10 @@ export default function App() {
             <div className="cards">
               {Object.entries(counts).map(([severity, count]) => (
                 <article key={severity}>
-                  <span style={{
-                    color: severityColors[severity]
-                  }}>
+                  <span style={{ color: severityColors[severity] }}>
                     {severity.toUpperCase()}
                   </span>
-
-                  <strong style={{
-                    color: severityColors[severity]
-                  }}>
+                  <strong style={{ color: severityColors[severity] }}>
                     {count}
                   </strong>
                 </article>
@@ -587,12 +604,10 @@ export default function App() {
 
           <section>
             <h2>Audit report</h2>
-
             <p>
               Download the detailed security assessment
               and remediation report.
             </p>
-
             <button onClick={downloadReport}>
               Download HTML audit report
             </button>
@@ -627,8 +642,7 @@ export default function App() {
                 <p>{finding.description}</p>
 
                 <p>
-                  <b>Recommendation:</b>{" "}
-                  {finding.recommendation}
+                  <b>Recommendation:</b> {finding.recommendation}
                 </p>
 
                 <div className="ai-explanation">
@@ -658,13 +672,8 @@ export default function App() {
               <article key={item.rule_id || index}>
                 <h3>{item.finding || item.rule_id}</h3>
 
-                <p>
-                  <b>Vendor:</b> {item.vendor}
-                </p>
-
-                <p>
-                  <b>Severity:</b> {item.severity}
-                </p>
+                <p><b>Vendor:</b> {item.vendor}</p>
+                <p><b>Severity:</b> {item.severity}</p>
 
                 <p>
                   <b>Status:</b>{" "}
@@ -707,7 +716,6 @@ export default function App() {
       <footer className="dashboard-footer">
         NetAudit AI · Multi-Vendor Network Security Compliance Auditor
       </footer>
-
     </main>
   );
 }

@@ -281,6 +281,12 @@ async def upload(
             detail="Configuration file is too large"
         )
 
+    if not raw:
+        raise HTTPException(
+            status_code=400,
+            detail="Configuration file is empty"
+        )
+
     try:
         config_text = raw.decode("utf-8")
 
@@ -290,8 +296,21 @@ async def upload(
             detail="Configuration file must use UTF-8 encoding"
         )
 
+    # Detect network vendor
     vendor = detect(config_text)
 
+    # Reject unsupported or unknown configurations
+    if vendor not in ("cisco", "juniper", "fortinet"):
+        raise HTTPException(
+            status_code=400,
+            detail=(
+                "Unsupported or invalid configuration file. "
+                "Only Cisco, Juniper and Fortinet configurations "
+                "are supported."
+            )
+        )
+
+    # Normalize configuration
     normalized = parse(
         config_text,
         vendor
