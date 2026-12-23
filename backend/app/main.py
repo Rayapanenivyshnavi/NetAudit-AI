@@ -33,8 +33,6 @@ class Register(BaseModel):
 # ---------------- USER OWNERSHIP HELPERS ----------------
 
 def authenticated_user_id(user):
-    """Extract the ID of the authenticated user."""
-
     if isinstance(user, dict):
         user_id = user.get("id")
     elif isinstance(user, int):
@@ -58,8 +56,6 @@ def authenticated_user_id(user):
 
 
 def get_owned_audit(db, audit_id, user):
-    """Return an audit only if it belongs to the current user."""
-
     owner_id = authenticated_user_id(user)
 
     audit = (
@@ -120,13 +116,22 @@ app = FastAPI(
 
 # ---------------- CORS CONFIGURATION ----------------
 
+configured_origins = [
+    origin.strip().rstrip("/")
+    for origin in settings.cors_origins.split(",")
+    if origin.strip()
+]
+
+allowed_origins = list(set(configured_origins + [
+    "https://netaudit-ai-frontend.onrender.com",
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+    "http://192.168.1.56:5173",
+]))
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "http://localhost:5173",
-        "http://127.0.0.1:5173",
-        "http://192.168.1.56:5173",
-    ],
+    allow_origins=allowed_origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -297,17 +302,14 @@ async def upload(
 
     try:
         config_text = raw.decode("utf-8")
-
     except UnicodeDecodeError:
         raise HTTPException(
             status_code=400,
             detail="Configuration file must use UTF-8 encoding"
         )
 
-    # Detect network vendor
     vendor = detect(config_text)
 
-    # Reject unsupported or unknown configurations
     if vendor not in ("cisco", "juniper", "fortinet"):
         raise HTTPException(
             status_code=400,
@@ -318,16 +320,9 @@ async def upload(
             )
         )
 
-    # Normalize configuration
-    normalized = parse(
-        config_text,
-        vendor
-    )
+    normalized = parse(config_text, vendor)
 
-    findings = explain(
-        checks(normalized)
-    )
-
+    findings = explain(checks(normalized))
     summary = security_summary(findings)
 
     remediation = generate_remediation(
@@ -453,7 +448,6 @@ def report(
     summary = security_summary(findings)
 
     if format == "html":
-
         finding_rows = ""
 
         for finding in findings:
@@ -469,7 +463,6 @@ def report(
         remediation_sections = ""
 
         for item in remediation:
-
             commands = item.get("commands", [])
 
             if commands:
@@ -487,22 +480,18 @@ def report(
             remediation_sections += f"""
             <section>
                 <h3>{escape(str(item.get('finding', '')))}</h3>
-
                 <p>
                     <b>Vendor:</b>
                     {escape(str(item.get('vendor', '')))}
                 </p>
-
                 <p>
                     <b>Severity:</b>
                     {escape(str(item.get('severity', '')))}
                 </p>
-
                 <p>
                     <b>Status:</b>
                     {escape(str(item.get('status', '')))}
                 </p>
-
                 {command_html}
             </section>
             """
@@ -513,7 +502,6 @@ def report(
         <head>
             <meta charset="UTF-8">
             <title>NetAudit AI Security Audit Report</title>
-
             <style>
                 body {{
                     font-family: Arial, sans-serif;
@@ -521,38 +509,31 @@ def report(
                     color: #222;
                     line-height: 1.5;
                 }}
-
                 h1, h2 {{
                     color: #17365d;
                 }}
-
                 table {{
                     border-collapse: collapse;
                     width: 100%;
                 }}
-
                 th, td {{
                     border: 1px solid #ccc;
                     padding: 10px;
                     text-align: left;
                 }}
-
                 th {{
                     background: #e8eef7;
                 }}
-
                 section {{
                     border: 1px solid #ddd;
                     padding: 15px;
                     margin: 15px 0;
                 }}
-
                 pre {{
                     background: #f2f2f2;
                     padding: 12px;
                     white-space: pre-wrap;
                 }}
-
                 .warning {{
                     background: #fff4dc;
                     padding: 15px;
@@ -560,35 +541,23 @@ def report(
                 }}
             </style>
         </head>
-
         <body>
-
             <h1>NetAudit AI</h1>
-
             <h2>Network Security Compliance Audit Report</h2>
 
-            <p>
-                <b>Device:</b>
-                {escape(str(audit.device_name))}
-            </p>
+            <p><b>Device:</b>
+            {escape(str(audit.device_name))}</p>
 
-            <p>
-                <b>Vendor:</b>
-                {escape(str(audit.vendor))}
-            </p>
+            <p><b>Vendor:</b>
+            {escape(str(audit.vendor))}</p>
 
-            <p>
-                <b>Security Score:</b>
-                {audit.compliance_score}%
-            </p>
+            <p><b>Security Score:</b>
+            {audit.compliance_score}%</p>
 
-            <p>
-                <b>Security Posture:</b>
-                {escape(str(summary['security_posture']))}
-            </p>
+            <p><b>Security Posture:</b>
+            {escape(str(summary['security_posture']))}</p>
 
             <h2>Severity Summary</h2>
-
             <ul>
                 <li>Critical: {summary['severity_counts']['critical']}</li>
                 <li>High: {summary['severity_counts']['high']}</li>
@@ -597,7 +566,6 @@ def report(
             </ul>
 
             <h2>Security Findings</h2>
-
             <table>
                 <tr>
                     <th>Rule ID</th>
@@ -605,18 +573,14 @@ def report(
                     <th>Severity</th>
                     <th>Recommendation</th>
                 </tr>
-
                 {finding_rows}
-
             </table>
 
             <h2>Remediation Recommendations</h2>
-
             {remediation_sections}
 
             <div class="warning">
                 <b>Important Security Notice:</b>
-
                 Remediation commands are advisory templates.
                 Verify the device model, operating system version,
                 command syntax and access requirements before use.
@@ -625,10 +589,7 @@ def report(
                 these commands.
             </div>
 
-            <p>
-                Generated by NetAudit AI Security Compliance Auditor.
-            </p>
-
+            <p>Generated by NetAudit AI Security Compliance Auditor.</p>
         </body>
         </html>
         """
