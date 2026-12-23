@@ -1,5 +1,8 @@
 # NetAudit AI
+
 ### Intelligent Network Security Compliance Auditor
+
+**Live Application:** [NetAudit AI – Open Application](https://netaudit-ai-frontend.onrender.com/)
 
 NetAudit AI is a network security auditing application developed as a proposed implementation for **SIH26155**. It analyzes network device configurations, identifies security misconfigurations, calculates compliance scores, and provides remediation recommendations.
 
@@ -35,105 +38,21 @@ NetAudit AI is a network security auditing application developed as a proposed i
 
 ```text
 NetAudit-AI/
-│
 ├── backend/
 │   ├── app/
 │   │   ├── main.py
 │   │   └── parsers/
 │   ├── requirements.txt
 │   └── .env.example
-│
 ├── frontend/
 │   ├── src/
 │   │   ├── App.jsx
 │   │   └── style.css
 │   └── package.json
-│
 ├── docker-compose.yml
 ├── .env.example
 └── README.md
 ```
-
-## Requirements
-
-Install the following before running the project:
-
-- Python 3.11 or newer
-- Node.js 20 or newer
-- npm
-- Git
-
-## Installation and Setup (Windows)
-
-### Step 1: Clone the repository
-
-Open PowerShell and run:
-
-```powershell
-git clone https://github.com/Rayapanenivyshnavi/NetAudit-AI.git
-
-cd NetAudit-AI
-```
-
-### Step 2: Set up the backend
-
-```powershell
-cd backend
-
-py -m venv .venv
-
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-```
-
-Create the backend environment file:
-
-```powershell
-Copy-Item .env.example .env
-```
-
-Run the backend:
-
-```powershell
-.\.venv\Scripts\python.exe -m uvicorn app.main:app --reload
-```
-
-Backend URL:
-
-http://127.0.0.1:8000
-
-API documentation:
-
-http://127.0.0.1:8000/docs
-
-**Keep this terminal running.**
-
-### Step 3: Set up the frontend
-
-Open a second PowerShell terminal.
-
-Navigate to the project frontend folder:
-
-```powershell
-cd NetAudit-AI/frontend
-```
-
-Install the dependencies:
-
-```powershell
-npm install
-```
-
-Start the frontend:
-
-```powershell
-npm run dev
-```
-
-Frontend URL:
-
-http://localhost:5173
-
-Open this URL in your browser to access NetAudit AI.
 
 ## Security Assessment Workflow
 
